@@ -1,0 +1,19 @@
+{
+  "title": "Tojita Sekai",
+  "credit": "Music by かめりあ",
+  "latin": "NotoSerifDisplay-Medium.ttf",
+  "kana": "NotoSerifJP-Regular.otf",
+  "title_px": 88,
+  "title_tracking": 4.25,
+  "title_y": 475,
+  "title_color": [255, 249, 239],
+  "credit_px": 43,
+  "credit_tracking": 1.75,
+  "kana_px": 46,
+  "kana_tracking": 2.5,
+  "credit_gap": 21,
+  "credit_y": 606,
+  "credit_color": [243, 228, 207],
+  "fade_from": 12521,
+  "black_from": 12549
+}

@@ -1,0 +1,72 @@
+if(mode==89.||mode==90.){
+    float d=u-metres;
+    float t=(u-seed)/(dye.y-seed);
+    // Derive local progress from the pressure front, retaining deep negative
+    // space in the wake of each sweep.
+    float span=sin(min(3.1415,max(.0,(beat-seed+4.)/(dye.y-seed+8.)*3.14159)));
+    if(abs(d)>1930.||beat<65.84)discard;
+    float far=smoothstep(856.,1830.,abs(d));
+    vec2 address=tile(vec2(.00084*u+ix*.14,.98*v+.095*sin(.0062*u)));
+    vec3 cloud=texture(etch,address).rgb;
+    vec3 page=texture(silk,tile(vec2(.00097*u-.21*v,.81*v+.083*sin(.007*u)))).rgb;
+    float g=texture(fiber,vec2(.009*u,3.91*v)).r;
+    float lip=v+.063*cloud.g+.027*g;
+    float rim0=.068+.011*sin(u*.042);
+    if(lip>.69+.24*page.r+.076*g-.91*far)discard;
+    float print=lines(108.*v+sin(.028*u)*.33+g*.28,.163);
+    float hatch=inkdots(vec2(.46*u,121.*v),.28-.2*page.r);
+    vec3 colA=ix==4.?indigo:ink(ix);
+    vec3 colB=ix==0.?indigo:milk;
+    float face=step(1.9,ix);
+    c=mix(colA,mix(cloud,page,face),.07+.93*smoothstep(.086,.43,lip));
+    c=mix(c,colB,.29*print+.21*hatch);
+    c=mix(c,colB,.84*rim(lip-rim0,.009));
+    c=mix(c,ix==4.?jade:cherry,rim(lip-rim0-.013,.0034));
+    c=mix(c,milk,rim(v-.006,.008));
+    c+=vec3(.28,.39,.5)*exp(-.012*abs(u-lead)-6.*v);
+    if(mode==90.)c=colB;
+}else if(mode>=91.&&mode<=93.){
+    float t=seed-beat;
+    if(t>1.95||t< -1.74||beat<65.97)discard;
+    vec3 a=texture(silk,tile(vec2(.73*u+.28*sin(seed),.44*v+.623*cos(seed)))).rgb;
+    vec3 cloud=texture(etch,tile(vec2(.64*u-.5*sin(seed),.61*v+.373*cos(seed)))).rgb;
+    float rough=texture(fiber,3.*tc+.099*seed).r;
+    float edge=sin(3.14159*u);
+    float approach=smoothstep(.51,1.95,abs(t));
+    float lip=v+.174*cloud.r+.032*rough;
+    if(edge<.1+.61*approach||lip>(.71+.29*edge-.27*cloud.r)*(1.-approach))discard;
+    bool light=ix==0.||ix==2.;
+    vec3 second=light?indigo:milk;
+    float face=step(.46,fract(seed*.311));
+    c=mix(ink(ix),mix(cloud,a,face),.07+.88*smoothstep(.13,.76,lip));
+    if(fract(seed*.712)>.63)c=mix(c,second,.78*smoothstep(.49,.56,a.r));
+    c=mix(c,second,.21*inkdots(vec2(169.*u,76.*v),.26-.19*cloud.r));
+    c=mix(c,second,rim(lip-.13,.011));
+    c=mix(c,ix==3.?jade:cherry,.92*rim(lip-.147,.006));
+    if(mode==92.)c=mix(second,ink(ix),.37*cloud.g);
+    if(mode==93.)c=mix(c,ink(ix),.39);
+}else if(mode==94.||mode==95.){
+    float dist=u-lead;
+    float walk=u-metres;
+    float side=mode==94.?-1.:1.;
+    float raw=1.-smoothstep(-147.,73.,dist);
+    float rim0=1.-smoothstep(.0,146.,abs(dist+39.));
+    if(abs(walk)>1890.||beat<65.8||u<10965.+365.*v)discard;
+    vec2 p=tile(vec2(u*.00118+.25*side,v+.036*sin(.012*u)));
+    vec3 cloud=texture(etch,p).rgb;
+    vec3 flor=texture(silk,p).rgb;
+    float chip=texture(fiber,vec2(u*.013,v*3.42)).g;
+    float spr=.037*chip+.04*sin(u*.033);
+    float r=v+.16*cloud.g+.074*chip;
+    float plate=1.-smoothstep(.38,.66,r);
+    float fold=smoothstep(17540.,18010.,u);
+    if(r>.69+.28*flor.r-.47*smoothstep(880.,1760.,abs(walk))||abs(walk)>1740.-v*450.)discard;
+    vec3 rolled=mix(mix(indigo,blue,.21+.5*cloud.g),flor,smoothstep(.23,.62,r));
+    vec3 white=mix(milk,mix(vec3(.69,.88,.93),milk,cloud.r),.67);
+    vec3 inked=(side>0.)?rolled:white;
+    c=mix(mix(indigo,cloud,.21+.56*v),inked,.12+.87*raw);
+    c=mix(c,side>0.?jade:cherry,.89*rim(v-.05-spr*.44,.029)*raw);
+    c=mix(c,milk,rim(v,.013+.013*rim0));
+    c=mix(c,blue,.26*lines(82.*v+chip*.22+2.2*sin(u*.009),.14)*plate);
+    c+=vec3(.21,.54,.73)*rim0*exp(-v*6.71);
+}

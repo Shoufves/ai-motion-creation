@@ -1,0 +1,37 @@
+uniform sampler2D card,cloud,sky,town;
+uniform vec4 cue;
+uniform float phase;
+uniform vec2 pivot;
+void main(){
+    vec2 p=turn(-phase)*pos();
+    vec3 c=texture(card,st).rgb;
+    float x=1.-.24*p.x+.079*p.y;
+    vec2 w=p/x;
+    float t=clamp(.34+.75*cue.x-.21*p.x,0.,1.);
+    float side=.82+.05*cue.y;
+    float a=abs(w.y-.09)-side;
+    float speed=cue.x*3.91;
+    float rail=abs(fract(.5*w.x+.23+speed)-.5);
+    vec2 addr=vec2(.5+.135*w.x+.08*cue.y,.5-.51*w.y);
+    vec3 horizon=texture(sky,addr).rgb;
+    vec4 train=texture(town,vec2(fract(.14*w.x+.153*speed),1.-(w.y+.76)*.83));
+    vec4 cirrus=texture(cloud,vec2(fract(.19*w.x+.29*speed),.34-.46*w.y));
+    vec3 print0=mix(royal,ivory,horizon.r);
+    print0=mix(print0,skyTone(cirrus.r),.67*cirrus.a);
+    print0=mix(print0,mintTone(train.r),train.a);
+    float d=abs(w.y+.7-.11*sin(w.x*.88+cue.x));
+    if(d<.08)print0=rose;
+    if(d<.024)print0=ivory;
+    float edge=max(a,rail-.425);
+    if(edge>0.)print0=ivory;
+    if(edge>.02)print0=mix(ivory,vec3(.78,.86,.92),1.-smoothstep(.06,.08,edge));
+    if(abs(a+.03)<.017)print0=ink;
+    if(abs(a-.11)<.008)print0=royal;
+    if(abs(a-.21)<.019)print0=rose;
+    if(abs(a-.25)<.006)print0=ink;
+    float door=p.x+4.7*cue.y-2.29;
+    if(door>0.)c=print0;
+    if(abs(door)<.16)c=ivory;
+    if(abs(door)<.025)c=ink;
+    color=vec4(c,1.);
+}

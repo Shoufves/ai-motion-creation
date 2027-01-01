@@ -1,0 +1,57 @@
+// Sample the cloud painting only once. Projector pressure bends the upper
+// field; the base stays fixed behind the valley, the right plate lags.
+vec3 slip(vec2 p,vec3 normal){
+ float wind=e(1051.,1116.);
+ float delay=e(1076.,1118.);
+ float creep=e(1118.,1144.);
+ float release=e(1050.,1109.);
+ float open=e(1079.,1135.);
+ float joint=p.x+.178*p.y-1146.;
+ float fleck=lum(texture(skyPic,vec2(.594+p.x*.000089,.113+.000676*p.y)).rgb);
+ joint+=open*(1.33*fleck-1.23+1.22*box(p.y,178.,348.,.95));
+ float area=cut(1.,-.4,joint);
+ float distanceToJoint=cut(-784.,-60.,joint);
+ float span=cut(-14.,95.,p.y)*cut(718.,581.,p.y);
+ float knee=exp(-pow(abs(p.y-190.)/153.,2.));
+ float off=sin(p.x*.0093+p.y*.005+release*.71);
+ float drift=sin(p.x*.0235-p.y*.012+release*1.07);
+ float roll=sin(p.y*.033+off*1.29+open*.53)*.72+drift*.28;
+ vec2 billow=vec2(-26.*knee+4.3*off+3.5*roll,-13.*knee+7.*off+5.2*roll);
+ billow*=release*span*cut(144.,638.,p.x)*cut(1600.,1156.,p.x);
+ float torque=(53.*delay-9.*creep+6.*e(1099.,1111.))*area;
+ vec2 bend=vec2(-.178,1.)*(torque*distanceToJoint*cut(2.,96.,p.y));
+ bend.x+=.22*torque*(1.-knee)*distanceToJoint;
+ bend.y-=11.*open*span*(1.-area)*knee;
+ vec2 q=p-bend-billow;
+ vec3 paint=texture(skyPic,q/plate).rgb;
+ float t=lum(paint);
+ vec3 c=mix(paint,mix(vec3(.071,.194,.52),paper,t),.41);
+ float glow=exp(-.47*pow(abs(joint)/107.,2.));
+ float scatter=exp(-pow(abs(p.y-.184*joint-116.-452.*delay)/165.,2.));
+ float flick=(.56+.44*roll)*scatter*glow;
+ c=mix(c,mix(dark,c,.77),.55*open*(1.-area)*cut(0.,273.,joint));
+ c+=vec3(.075,.064,.041)*(flick+.12*knee)*open;
+ vec2 at=vec2(2180.-951.*wind-217.*creep,122.+155.*wind+83.*creep);
+ vec2 pos=turn(.252+.255*wind)*(p-bend-at);
+ pos.y*=1.176;
+ float penumbra=6.8+10.*cut(-182.,464.,-joint);
+ vec2 bent=pos+vec2(-.047*pos.y,.00035*pos.x*pos.x*(1.-creep));
+ float sh=braceCast(bent,penumbra);
+ float truss=box(bent.y,-89.,-68.,penumbra)*cut(-79.,63.,bent.x);
+ truss=max(truss,box(bent.x+.34*bent.y,170.,202.,penumbra)*box(bent.y,-91.,81.,penumbra));
+ truss=max(truss,box(bent.x+.34*bent.y,344.,365.,penumbra)*box(bent.y,-91.,81.,penumbra));
+ sh=max(sh,.57*truss*(1.-creep));
+ sh*=1.-.17*box(bent.x-.26*bent.y,-57.,-25.,penumbra)*box(bent.y,-72.,96.,penumbra);
+ sh*=mix(.81,1.,area);
+ c=mix(c,mix(vec3(.037,.053,.228),vec3(.26,.394,.72),lum(c)),(.48+.04*roll)*sh);
+ float lip=cut(-2.-delay*19.,-.2,joint)*area*delay;
+ float sunLine=box(joint,0.,3.+4.*delay,1.1)*e(1061.,1091.);
+ float sweep=box(p.y-.11*joint,-421.+834.*delay,4.+844.*delay,179.);
+ float glint=lum(texture(skyPic,vec2(.521-joint*.0014,.113+p.y*.00068)).rgb);
+ c=mix(c,paper,sunLine*(.83-.47*open*(1.-glint)));
+ vec3 depth=mix(vec3(.054,.106,.301),vec3(.537,.59,.784),.43*glint+.39*sweep);
+ c=mix(c,depth,lip*.74);
+ c=mix(c,vec3(.793,.856,.962),.67*sweep*box(joint,-4.2,-.8,1.2)*open);
+ c=mix(c,paper,sweep*.16*glint*open*box(joint,-17.,11.,46.));
+ return c;
+}

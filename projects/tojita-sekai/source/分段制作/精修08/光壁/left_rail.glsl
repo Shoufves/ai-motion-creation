@@ -1,0 +1,9 @@
+ float jade=lum(texture(ceramic,vec2(.558+edge*.0016,v)).rgb);
+ float paint=lum(texture(cliff,fold(vec2(.331+l*.0016,v*1.35))).rgb);
+ c=mix(c,mix(vec3(.175,.238,.465),c,.49),lipOn*cut(-48.,0.,l+11.*paint)*cut(4.,-.46,l));
+ vec3 firstCut=mix(vec3(.061,.102,.268),pale,.52*jade+.29*glint);
+ c=mix(c,firstCut,box(l,-3.,thick,.74)*lipOn);
+ c=mix(c,mix(paper,firstCut,.243),band(l,3.94,1.3)*lipOn*(.46+.19*paint));
+ c=mix(c,paper,band(edge+1.79,1.6,.67)*lipOn*(.25+.53*glint));
+ c=clutch(c,-edge,thick,q.y-80.*climb+26.*swing,1.,glint,jade,catchLight,swing,follow);
+ c=mix(c,mix(pale,paper,paint),band(l+1.+2.72*paint,1.68+1.83*paint,.94)*lipOn*.93);

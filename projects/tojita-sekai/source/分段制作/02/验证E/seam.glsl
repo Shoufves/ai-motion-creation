@@ -1,0 +1,53 @@
+// One carrier for the complete shot. No change of aperture coordinates at F1259.
+vec3 aperture(vec2 p){
+ float jam=e(1148.,1186.);
+ float catchLight=e(1184.,1243.);
+ float swing=e(1218.,1270.);
+ float follow=e(1240.,1332.);
+ float drift=r(1144.,1330.);
+ vec2 at=vec2(920.-142.*catchLight-412.*swing+287.*follow,442.+105.*drift);
+ float angle=-.172-.132*catchLight+.834*follow;
+ vec2 q=turn(angle)*(p-at);
+ float edge=q.x;
+ float breadth=(448.-.135*q.y)*catchLight+477.*swing;
+ vec2 cloud=q/(2.33-.132*jam)+vec2(1038.,369.);
+ vec2 cloudB=vec2(1070.,354.)+vec2(q.x-breadth,q.y)*.424;
+ vec3 c=enamel(cloud-vec2(-6.,55.-31.*jam));
+ c=mix(c,enamel(cloudB-vec2(31.,3.)),cut(-1.,1.,edge));
+ vec2 fly=turn(.472-.195*jam)*(q-vec2(523.-215.*jam+79.*catchLight,181.-408.*jam));
+ float shadow=axlePrint((fly+vec2(.0,66.*cut(1.,-.1,edge)))*.411,6.);
+ c=mix(c,mix(vec3(.01,.046,.262),vec3(.211,.346,.636),lum(c)),shadow*.644);
+ float thick=(49.+.04*q.y)*e(1168.,1209.)+76.*swing;
+ vec2 st=vec2(.39+edge*.00194,.176+.615*uv.y);
+ vec3 side=texture(hinge,clamp(st,.03,.97)).rgb;
+ vec3 dry=texture(cliff,fold(vec2(.379,.453)+q/vec2(1690.,1114.)+vec2(.223*drift,.062*drift))).rgb;
+ vec3 darkened=mix(vec3(.011,.026,.12),vec3(.205,.302,.57),lum(dry)*.69);
+ c=mix(c,darkened,e(1232.,1272.)*cut(1.,-1.,edge));
+ side=side*vec3(.163,.239,.471)+vec3(.022,.027,.076);
+ c=mix(c,side,box(edge,-thick,.0,.71)*e(1167.,1191.));
+ c=mix(c,mix(vec3(.012,.027,.098),c,.51),e(1244.,1280.)*cut(458.,167.,p.x));
+ c=mix(c,paper,band(edge+thick,1.48,1.)*e(1167.,1191.));
+ vec2 screen=turn(.023+.139*follow)*(p-vec2(1104.-194.*follow,381.-278.*follow));
+ // Uniform source-pixel magnification about the painted sun, including the bank.
+ const vec2 extent=vec2(1939.,811.);
+ const vec2 sun=vec2(1154.15,435.64);
+ float scale=1.699+.755*follow;
+ vec2 sky=(sun+screen/scale)/extent;
+ vec3 depth=texture(flight,sky).rgb;
+ vec2 off=screen-vec2(-1420.+(f-1196.)*19.,166.);
+ float wind=brush(turn(.075)*off,vec2(1280.,259.),-9.,44.);
+ float veil=brush(turn(.024)*(screen-vec2((f-1278.)*26.-332.,22.)),vec2(977.,186.),-9.,-88.);
+ depth=mix(depth,vec3(.928,.943,1.),.93*max(veil,wind));
+ float refl=e(1284.,1330.)*cut(-42.,18.,q.y+830.*e(1291.,1330.));
+ depth=mix(depth,mix(pale,paper,.70+.11*noise(q*.029)),refl*.91);
+ float slit=box(edge,.0,breadth,.95)*e(1184.,1194.);
+ c=mix(c,depth,slit);
+ float bevel=edge-breadth;
+ vec2 steel=vec2(.079+bevel*.00085,.154+(q.y+442.)*.000721-.033*swing);
+ vec3 arm=texture(hinge,clamp(steel,.04,.957)).rgb;
+ float lip=89.*catchLight;
+ c=mix(c,mix(vec3(.032,.051,.236),arm*.55,.54),box(bevel,0.,lip,.63)*e(1187.,1195.));
+ c=mix(c,vec3(.66,.746,.941),band(bevel-3.,1.3,.75)*e(1187.,1194.));
+ c=mix(c,vec3(.102,.183,.413),.44*box(bevel,lip,lip+43.*catchLight,2.)*catchLight);
+ return c;
+}

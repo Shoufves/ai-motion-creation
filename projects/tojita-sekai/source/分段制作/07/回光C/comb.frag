@@ -1,0 +1,41 @@
+#version 330
+uniform float t;
+in vec4 st;
+flat in float family;
+out vec4 color;
+void main(){
+    float u=st.x,v=st.y;
+    float a=clamp(fwidth(v),.012,.91);
+    float g=mod(family,12.), i=floor(family/12.);
+    float strand=sin(g*1.77+i*.63);
+    float edge=sign(sin(1.1*g+1.3*i));
+    float thick=mix(2.26,.87,smoothstep(.11,.98,u));
+    float brush=.66+.18*sin(4.3*u+1.32*g);
+    float shade=smoothstep(8235.,8247.,t);
+    float rim=abs(v-brush*edge)*st.w;
+    float line=1.-smoothstep(.12,thick+.84,rim);
+    float engraving=1.-smoothstep(.08*a,1.46*a+.011,abs(v+.47*edge-.33*sin(g+u*3.7)));
+    float body=1.-smoothstep(1.-a,1.,abs(v));
+    float lo=smoothstep(8143.+g,8186.+.6*g,t);
+    float shine=.77+.23*sin(5.*u+1.6*g+t*.086);
+    float tip=mix(smoothstep(.0,.06,u),1.,smoothstep(8248.,8251.,t));
+    float lit=mix(.96,.47,smoothstep(.5,2.8,i))*(.89+.11*cos(6.4*u+g));
+    lit*=.93+.22*sin(11.*u-g*.4);
+    float thread=smoothstep(.38,.82,u);
+    float split=smoothstep(.525+.065*strand,.867+.081*strand,u)*shade;
+    float end=.86+.08*sin(g*2.28+i*5.4);
+    float shortline=(1.-smoothstep(end-.19,end,u));
+    float accent=max(.0,cos(7.1*g+i*.6))*.7+.22;
+    float fine=step(2.,i)*accent;
+    float ink=max(0.,(1.-.39*i)*.92)*(1.-.935*split);
+    float filament=max(line*(1.-split*.33),engraving*(.55+.33*thread)*step(i,.5)*shortline);
+    filament*=mix(lit,.63+.3*accent,thread*shade)*(.91+.09*shine);
+    float alpha=max(ink,(1.20-.194*i+fine*.38)*filament);
+    float atTemple=max(1.-step(.25,abs(g-4.)),1.-step(.25,abs(g-7.)));
+    float occlusion=smoothstep(8237.,8240.,t)*(1.-smoothstep(8244.,8248.,t));
+    alpha*=1.-.79*atTemple*occlusion;
+    alpha*=body*lo*tip*(1.-smoothstep(.89+.044*strand,1.,u));
+    vec3 blue=vec3(.024,.103,.259)+vec3(.104,.191,.276)*(.5+.5*edge*v);
+    vec3 tint=mix(vec3(.4,.79,1.),vec3(.994,.995,.98),shine);
+    color=vec4(mix(blue,tint,clamp(filament+split*.51,0.,1.))*alpha,alpha);
+}

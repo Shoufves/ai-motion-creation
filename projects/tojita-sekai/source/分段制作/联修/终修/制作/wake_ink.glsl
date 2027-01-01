@@ -1,0 +1,17 @@
+    float brush=texture(etch,tile(vec2(u*.0046,v*.33+.51))).r;
+    float x=abs(v+.072*(brush-.5)+.044*sin(t*6.51+flank));
+    float w=(1.-.71*t*t)*(.9+.10*brush);
+    x/=max(.19,w);
+    if(x>1.||t>.87&&x>.53-.47*smoothstep(.87,1.,t))discard;
+    float tail=smoothstep(.25,.94,t);
+    vec3 gas=flank<0.?vec3(.996,.32,.50):vec3(.10,.84,.92);
+    float whitecore=exp(-x*x*(19.+15.*tail));
+    translucence=(1.-smoothstep(.25,.96,x))*(1.-smoothstep(.68,.99,t));
+    translucence*=.97-.15*tail;
+    float edgeGlow=exp(-7.*x*x);
+    float fibril=rim(x-.44-.082*brush,.019+.012*brush);
+    c=mix(indigo,blue,.41+.29*brush+.09*sin(t*7.));
+    c=mix(c,gas,edgeGlow*(1.-.26*tail));
+    c+=milk*whitecore*(1.64-.66*tail)+gas*(.26*edgeGlow+.18*fibril);
+    c+=milk*.64*exp(-t*17.);
+    if(mode==203.)c=mix(vec3(.34,.83,1.),milk,whitecore);

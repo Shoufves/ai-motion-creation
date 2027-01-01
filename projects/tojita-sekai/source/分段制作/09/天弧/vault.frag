@@ -1,0 +1,30 @@
+in float zEye;
+in float facing;
+uniform sampler2D Soffit,Choir,Corona,Pendulum;
+uniform int kind;
+uniform float period;
+void main(){
+    float t=uv.x;
+    vec2 s=vec2(.006+t*.985,uv.y);
+    vec4 a=texture(Soffit,s);
+    if(kind==1)a=texture(Choir,vec2(t,.11+.89*uv.y));
+    if(kind==2)a=texture(Corona,uv);
+    if(kind==3)a=texture(Pendulum,vec2(.246+.485*t,.466+uv.y*.34));
+    if(a.a<.003)discard;
+    vec3 base=a.rgb/max(a.a,.01);
+    float tone=lum(base);
+    float band=ss(.161,.015,abs(t-period-.061*uv.y));
+    float age=ss(0.,.02,t)*ss(1.,.98,t);
+    vec3 whiteink=mix(vec3(.12,.61,.86),china,ss(.14,.85,tone));
+    vec3 dusk=palette(tone,vec3(.008,.019,.092),vec3(.029,.127,.507),vec3(.061,.637,.784),china);
+    vec3 c=mix(dusk,mix(base,whiteink,.48),ss(.02,.85,facing));
+    float hot=ss(.023,.001,abs(uv.y-.102+.04*cos(5.*t)));
+    c=mix(c,mix(rose,china,ss(.11,.88,tone)),band*.66);
+    c+=.152*hot*vec3(.63,.97,1.);
+    float tip=ss(1.,.89,uv.y)*ss(.0,.038,uv.y);
+    if(kind==0)tip*=ss(.93,.54,uv.y)+.0;
+    if(kind==3)tip=ss(.25,.46,uv.y)*ss(.981,.9,uv.y);
+    float haze=ss(5.,134.,zEye);
+    c=mix(c,vec3(.042,.194,.47),.421*haze);
+    pixel=vec4(c,1.)*(age*a.a*tip*ss(.066,.58,zEye)*ss(236.,85.,zEye));
+}

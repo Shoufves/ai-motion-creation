@@ -1,0 +1,66 @@
+// Orbit the front glass and change focal distance in lockstep with the housing.
+vec3 lightAngle(vec2 p,float ink,vec3 map) {
+ const vec2 wick=vec2(345.8,551.1);
+ float pan=e(550.,570.);
+ float roll=e(553.,570.);
+ float settle=e(565.,571.);
+ float axis=1.439*roll;
+ float co=cos(axis),sn=sin(axis);
+ float initial=.21+2.91*e(519.,572.);
+ float extent=exp(mix(log(initial*271./.94),log(80.65),e(552.,570.)));
+ vec2 center=mix(rotunda,wick,pan);
+ center.x+=94.*sin(3.141593*pan);
+ center.y-=48.*sin(3.141593*pan);
+ vec2 ray=(p-center)/extent;
+ ray.x+=.067*sn*ray.y;
+ float aspect=mix(.94/1.05,1.,sn);
+ float nearSide=max(.032,aspect*co-.183*sn*ray.x);
+ float x=ray.x/nearSide;
+ vec2 local=vec2(x,ray.y*(1.+.183*sn*x));
+ float rr=length(local);
+ vec2 glass=glassMid+local*271./vec2(1.05,.94);
+ float aa=clamp(fwidth(rr),.002,.085);
+ vec3 enamel=texture(lamp,glass/plate).rgb;
+ float ring1=lum(texture(lamp,(glass-3.2*local)/plate).rgb)-lum(enamel);
+ float lamp=e(562.,571.);
+ float scan=local.x-.285*local.y+.09*rr*rr;
+ float spark=scan-1.44+3.01*e(539.,562.);
+ float broad=exp(-4.9*spark*spark);
+ float flare=exp(-71.*spark*spark);
+ float fresnel=clamp(.25+4.8*ring1,0.,1.);
+ float interior=cut(1.+aa,1.-aa,rr);
+ float rim=cut(1.096+aa,1.096-aa,rr);
+ float flicker=e(539.,550.)*(1.-e(560.,570.));
+ float metallum=lum(enamel);
+ vec3 light=mix(dark,enamel,.99-.46*e(542.,560.)+.31*lamp);
+ vec3 burn=vec3(1.,.906,.71);
+ light+=flicker*(.5+fresnel)*(.09*broad+.106*flare)*vec3(.837,.919,1.);
+ light+=burn*lamp*(.313+.34*interior+.46*metallum);
+ light+=burn*flicker*(.057+.164*fresnel)*exp(-133.*pow(abs(rr-1.+.21*broad),2.))*broad;
+ vec3 shell=mix(enamel,dark,.16+.33*sn);
+ shell+=vec3(.64,.729,.98)*(.16+.45*metallum)*broad;
+ shell+=burn*lamp*.95*metallum;
+ vec3 optic=mix(shell,light,interior);
+ // The dark side of the projector is the same painting as in the next shot.
+ // Its scale, footing, and flower all converge on the exact final frame.
+ vec2 lens=wick+(p-center)*(80.65/extent);
+ vec3 world=electricSun(lens,ink);
+ float arch=sqrt(max(.0,1.18-ray.y*ray.y));
+ float tangent=ray.x+arch*aspect*co/(1.-.183*sn*arch);
+ float barrel=box(ray.y,-1.08,1.08,.014)*box(tangent,-1.83*sn,.03,.018);
+ float longX=tangent/max(sn,.075);
+ vec2 sleeve=vec2(343.+longX*74.,551.+70.*ray.y);
+ vec3 paint=texture(nightPic,sleeve/plate).rgb;
+ float shade=.32+.31*exp(-6.*pow(abs(ray.y+.72),2.))+.26*lum(paint);
+ vec3 hull=mix(vec3(.017,.035,.128),paint,shade);
+ hull+=vec3(.176,.231,.373)*exp(-88.*pow(abs(longX+.157),2.))*(.46-.36*ray.y);
+ hull+=vec3(.376,.477,.699)*box(longX,-.061,-.02,.014)*(.37-.32*ray.y);
+ world=mix(world,hull,barrel*e(553.,559.)*(1.-settle));
+ float emerge=cut(-.63,.36,ray.x+.113*ray.y-2.05+3.19*e(547.,556.));
+ emerge=mix(emerge,1.,e(551.,555.))*e(549.,555.);
+ vec3 base=mix(map,world,emerge);
+ float engage=e(539.,548.);
+ base=mix(base,optic,rim*engage*(1.-settle));
+ base+=burn*(.20*lamp*(1.-settle))*exp(-1.58*length(ray*vec2(1.74,1.)));
+ return base;
+}

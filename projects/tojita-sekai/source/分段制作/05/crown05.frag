@@ -1,0 +1,50 @@
+#version 330
+//sky05
+uniform vec4 ride,cam,wave;
+in vec2 screen;
+out vec4 color;
+void main(){
+    float t=ride.y,a=wave.x,b=wave.y,n=ride.w;
+    vec2 p=screen-cam.xy;
+    float R=.31+1.59*a+2.36*t+2.21*b+.37*n+3.47*wave.w;
+    float theta=.073+.47*a+.33*t-.22*wave.z;
+    vec2 v=rot(theta)*p-vec2(R-.18-.29*sin(3.17*t)+.18*n,.02);
+    float r=length(v);
+    float d=r-R;
+    float h=atan(v.y,-v.x);
+    vec2 st=vec2(h*.81+.14*t+.219+.0019*ride.x,d*.54);
+    vec4 m=texture(filament,st*.53);
+    vec4 l=texture(paint,st*.78+.062*m.rg);
+    vec4 s=texture(foil,st*vec2(.73,1.51)+.132*l.gb);
+    float n1=.42*m.r+.37*m.a+.26*s.g+.23*l.b;
+    float n2=.51*l.r+.28*l.b+.36*m.g+.18*s.a;
+    vec3 c=deepPrint(screen,.71*t,1.);
+    float eruptions=ss(.18,.77,n2)*ss(.05,.64,n1);
+    float gas=ss(-.1,.34,d)*ss(2.42,.18,d)*eruptions;
+    c=mix(c,lith(n1,blue,violet,rose,sun),gas*.71);
+    float rise=d+.64*(m.r-.61)+.231*(s.g-.47);
+    c+=vec3(.72,.169,.441)*ss(.18,.011,abs(rise))*gas;
+    float flow=.29*sin(st.x*9.41)+.23*cos(st.x*15.)+.29*(m.a-.63)+.15*(l.g-.5);
+    float rim=abs(d-.22*flow);
+    vec3 corona=mix(rose,sun,ss(.34,.79,n1));
+    c+=corona*1.6*exp(-4.2*max(.0,d-.07*n2))*ss(-.21,-.01,d);
+    c+=.43*vec3(.92,.51,.72)*exp(-1.76*abs(d));
+    vec2 core0=rot(-.21)*(v/R);
+    float arc=sqrt(max(.0,1.-r*r/(R*R)));
+    vec2 q=vec2(.49*core0.y+.27*t+.083*ride.z,.47+arc*.73+.33*core0.x);
+    vec4 sunspot=texture(filament,q);
+    vec4 g=texture(paint,q*2.71+.121*sunspot.rg);
+    vec4 ps=texture(foil,q*vec2(2.5,4.6)+.21*g.ag);
+    float value=.31*g.b+.23*ps.b+.27*sunspot.r+.24*sunspot.g+.22*ps.r-.23;
+    float west=.51*sunspot.r+.47*ps.a+.34*g.g;
+    float stain=abs(value-.43+.123*flow);
+    vec3 surf=lith(value,ink,vec3(.075,.089,.698),vec3(.274,.493,.918),ice);
+    surf=mix(surf,lith(west,ink,vec3(.536,.021,.421),rose,sun),ss(.31,.01,stain)*ss(.77,.11,-d));
+    surf+=vec3(.78,.19,.35)*exp(-25.*stain);
+    surf+=.14*vec3(.61,.91,.98)*ps.r;
+    surf=mix(surf,ice,ss(.053,.018,abs(d))*ss(.16,.51,west));
+    c=mix(c,surf,ss(.009,-.012,d));
+    c=mix(c,ice,ss(.011,.002,abs(d))*ss(.18,.71,n2));
+    c+=vec3(.49,.84,1.)*exp(-6.4*length(p));
+    color=vec4(c,1.);
+}

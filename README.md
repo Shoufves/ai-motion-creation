@@ -18,12 +18,28 @@
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
+| 看某个镜头如何做出来 | [十段地图和九处终修](projects/tojita-sekai/README.md) · [按时间码查询](projects/tojita-sekai/locate.py) |
+| 不下载工程，先动手改两帧 | [GLSL 实验：湖心光晕和黑洞光迹](projects/tojita-sekai/LAB.md) |
+| 让自己的制作工具参考本片方法 | [三个 Skill：速度与停顿、视觉接力、逐帧交接](skills/README.md) |
 | 直接打开全片，查看十段衔接与九个终修补丁 | [轻量工程说明](projects/tojita-sekai/OPEN.md)，首选 Blender 4.3 |
 | 看白街、机械臂、花野和进入天穹破洞的运镜 | 解压后打开 scenes/，共 9 个独立 .blend |
 | 用 AE 重新搭出剪辑 | [Import_Tojita.jsx](projects/tojita-sekai/Import_Tojita.jsx)，需要同一 Release 内的代理 |
 | 核对帧号、入点和出点 | [edit.csv](projects/tojita-sekai/edit.csv) · [剪辑生成脚本](projects/tojita-sekai/build_edit.py) |
 
 成片为 1920 × 1080、30 fps，共 12,570 帧。公开版用 960 × 540 静音代理保留真实剪辑，另附可编辑的独立场景。并非把成片反推成 AE 图层，也不是依赖齐备的高清母工程。原曲、分轨、原专辑封面、完整歌词文件、字体程序、私有工作记录和大体积渲染缓存不在发布包内。
+
+## 从时间码找代码
+
+只需 Python 3.10 或更高版本，无需安装第三方依赖。进入仓库目录，执行：
+
+```sh
+cd projects/tojita-sekai
+python locate.py 02:32
+python locate.py F11071
+python -m unittest
+```
+
+第一条查询会列出底片 04_Breakwater 和上轨 Breaker04。星号表示这一帧实际看见的层。支持分:秒、小数秒和全局帧号；小数时间落在对应帧内，核对切点请优先使用整数帧。
 
 ## 创作与致谢
 

@@ -1,0 +1,34 @@
+uniform sampler2D Rosace,Vitreum,Yonder;
+uniform float side;
+in float depth,flex;
+in vec2 plane;
+void main(){
+    float u=uv.x,k=uv.y;
+    float r=length(plane);
+    float a=atan(plane.y,plane.x);
+    float grain=scatter(uv*vec2(200.,50.))-.5;
+    float petal=.551+.059*cos(7.*a+.6*r)+.061*cos(4.*a)-r;
+    float attach=ss(.0,.115,min(u,1.-u));
+    float branch=(.159+.117*abs(u-.5))*attach-abs(k-.16*sin(7.*u));
+    float rachis=.111*attach-abs(k+.447*sin(10.*u)-.04);
+    float d=max(petal,max(branch,rachis))+.022*grain;
+    if(d<.0||depth<.1)discard;
+    vec2 tex=vec2(.164,.274)+rot(-.37)*plane*vec2(.26,.468);
+    vec3 dye=texture(Rosace,ping(tex)).rgb;
+    float pet=lum(dye);
+    vec3 cyan=texture(Vitreum,ping(vec2(u,.5+.47*k))).rgb;
+    vec3 c=mix(night,.67*china+.33*cyan,ss(.22,.65,pet));
+    c=mix(c,mix(blue,cyan,.21),ss(.42,.69,r));
+    c=mix(c,china,.75*ss(.021,.004,d));
+    c=mix(c,rose,.62*ss(.407,.019,r)*ss(.16,.41,pet));
+    float stem=k-.159*sin(u*7.);
+    c=mix(c,rose,penline(stem,.026*attach)*ss(.21,.43,r));
+    c=mix(c,ice,.85*penline(stem-.067*attach,.018*attach)*ss(.21,.43,r));
+    c=mix(c,cyan,.52*flex);
+    float torn=.618+.031*sin(6.3*k+.33)+.014*sin(16.*k)+.006*sin(47.*k);
+    c=mix(c,china,ss(.005,.0,abs(u-torn))*ss(.0,.242,flex)*.69);
+    vec3 farplane=texelFetch(Yonder,ivec2(gl_FragCoord.xy),0).rgb;
+    float fog=ss(57.,98.,depth);
+    if(fog>.998)discard;
+    pixel=vec4(mix(c,farplane,fog),1.);
+}

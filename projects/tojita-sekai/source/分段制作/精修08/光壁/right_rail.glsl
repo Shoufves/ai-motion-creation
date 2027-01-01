@@ -1,0 +1,12 @@
+ float lip=11.*e(1183.,1198.)+(109.-.0186*q.y)*e(1188.,1231.)+16.*swing;
+ float on=e(1182.,1197.);
+ vec2 steel=vec2(clamp(.834+bevel*.00145,.611,.978),.958-.916*v);
+ float mottled=lum(texture(ceramic,steel).rgb);
+ float rise=bevel-lip;
+ float lace=lum(texture(cliff,fold(vec2(.47+.0021*rise,.067+v))).rgb);
+ vec3 edgeLight=mix(vec3(.045,.089,.262),pale,.46*mottled+.24*glint);
+ c=mix(c,edgeLight,box(bevel,0.,lip,.81)*on);
+ c=mix(c,mix(vec3(.138,.222,.514),edgeLight,.54),box(rise,0.,12.+29.*catchLight,1.54)*on*.62);
+ c=clutch(c,bevel,lip,q.y-69.*climb+84.,-1.,glint,mottled,catchLight,swing,follow);
+ c=mix(c,mix(pale,paper,lace),band(rise+1.+2.72*lace,1.76+1.63*lace,.92)*on*.89);
+ c=mix(c,mix(vec3(.928,.853,.901),paper,paint),band(bevel-1.71,1.39,.78)*on*(.41+.51*glint));
